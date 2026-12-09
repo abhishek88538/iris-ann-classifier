@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris ANN AI - Species Classification Web App</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-icon">🌺</div>
+                <div>
+                    <h1>Iris ANN Classifier</h1>
+                    <p class="subtitle">TensorFlow/Keras Deep Neural Network (4 &rarr; 16 &rarr; 8 &rarr; 3)</p>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="pulse-dot"></span>
+                <span>Test Accuracy: <strong>{{ accuracy_pct }}%</strong></span>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <section class="card input-card">
+                <div class="card-header">
+                    <h2>Flower Measurements</h2>
+                    <span class="hint">Adjust sliders or enter values in cm</span>
+                </div>
+
+                <div class="sliders-grid">
+                    <div class="slider-group">
+                        <div class="slider-label-row">
+                            <label for="sepal_length">Sepal Length</label>
+                            <div class="number-box">
+                                <input type="number" id="sepal_length_num" min="4.0" max="8.0" step="0.1" value="5.9">
+                                <span>cm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="sepal_length" min="4.0" max="8.0" step="0.1" value="5.9">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label-row">
+                            <label for="sepal_width">Sepal Width</label>
+                            <div class="number-box">
+                                <input type="number" id="sepal_width_num" min="2.0" max="4.5" step="0.1" value="2.8">
+                                <span>cm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="sepal_width" min="2.0" max="4.5" step="0.1" value="2.8">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label-row">
+                            <label for="petal_length">Petal Length</label>
+                            <div class="number-box">
+                                <input type="number" id="petal_length_num" min="1.0" max="7.0" step="0.1" value="4.5">
+                                <span>cm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="petal_length" min="1.0" max="7.0" step="0.1" value="4.5">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label-row">
+                            <label for="petal_width">Petal Width</label>
+                            <div class="number-box">
+                                <input type="number" id="petal_width_num" min="0.1" max="2.6" step="0.1" value="1.4">
+                                <span>cm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="petal_width" min="0.1" max="2.6" step="0.1" value="1.4">
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button type="button" id="predict-btn" class="btn-primary">
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-text-content">Classify Species</span>
+                    </button>
+                    <button type="button" id="reset-btn" class="btn-secondary">Reset</button>
+                </div>
+
+                <div class="presets-section">
+                    <h3>Try Quick Sample Presets</h3>
+                    <div class="preset-chips">
+                        <button type="button" class="chip" data-sl="5.1" data-sw="3.5" data-pl="1.4" data-pw="0.2">🌸 Setosa</button>
+                        <button type="button" class="chip" data-sl="6.0" data-sw="2.8" data-pl="4.5" data-pw="1.4">🌿 Versicolor</button>
+                        <button type="button" class="chip" data-sl="6.7" data-sw="3.1" data-pl="5.6" data-pw="2.2">🌺 Virginica</button>
+                        <button type="button" class="chip" data-sl="6.3" data-sw="2.8" data-pl="5.0" data-pw="1.7">⚖️ Boundary</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="results-column">
+                <div class="card result-card" id="result-card">
+                    <div class="placeholder-state" id="placeholder-state">
+                        <div class="placeholder-icon">🔍</div>
+                        <h3>Ready for Classification</h3>
+                        <p>Adjust measurements on the left or click a preset chip, then click <strong>Classify Species</strong>.</p>
+                    </div>
+
+                    <div class="active-result-state hidden" id="active-result-state">
+                        <div class="result-top">
+                            <div class="emoji-badge" id="emoji-badge">🌿</div>
+                            <div class="result-info">
+                                <span class="badge-tag" id="species-tag">Iris Versicolor</span>
+                                <h2 id="predicted-label">versicolor</h2>
+                                <p class="species-desc" id="species-desc">Intermediate sepal and petal proportions.</p>
+                            </div>
+                        </div>
+
+                        <div class="confidence-container">
+                            <div class="confidence-header">
+                                <span>Softmax Confidence Score</span>
+                                <span class="confidence-val" id="confidence-val">98.4%</span>
+                            </div>
+                            <div class="confidence-bar-track">
+                                <div class="confidence-bar-fill" id="confidence-bar-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card breakdown-card">
+                    <div class="card-header">
+                        <h2>Species Probability Breakdown</h2>
+                        <span class="hint">Softmax output layer probabilities</span>
+                    </div>
+                    <div class="breakdown-list" id="breakdown-list">
+                        <div class="breakdown-placeholder">Probability bars will appear here after classification.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <section class="card history-card">
+            <div class="card-header">
+                <h2>Prediction History Log</h2>
+                <button type="button" id="clear-history-btn" class="btn-text">Clear History</button>
+            </div>
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Measurements (SL / SW / PL / PW)</th>
+                            <th>Predicted Species</th>
+                            <th>Confidence</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr class="empty-row">
+                            <td colspan="4">No predictions yet. Classify a flower sample above!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p>Iris ANN Project &bull; Built with Python, Flask &amp; TensorFlow/Keras Artificial Neural Network</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
+

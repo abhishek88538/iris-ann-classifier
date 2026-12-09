@@ -74,6 +74,12 @@ def train_and_export() -> None:
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     model.save(ARTIFACTS_DIR / "iris_ann.keras")
 
+    weights = model.get_weights()
+    np.savez(
+        ARTIFACTS_DIR / "ann_weights.npz",
+        **{f"arr_{idx}": arr for idx, arr in enumerate(weights)},
+    )
+
     preprocess_payload = {
         "feature_names": FEATURE_COLUMNS,
         "mean": scaler.mean_.tolist(),
