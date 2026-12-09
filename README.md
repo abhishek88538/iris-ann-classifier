@@ -10,6 +10,7 @@ A TensorFlow/Keras Artificial Neural Network (ANN) web application for classifyi
 - `data/Iris_dataset_classification.csv` — Iris dataset (150 samples, 4 features, 3 classes).
 - `artifacts/` — Saved `iris_ann.keras` model, `preprocess.json`, and `metrics.json`.
 - `.streamlit/config.toml` — Streamlit light theme configuration.
+- `run_local.bat` — Windows launcher using Anaconda's Python environment.
 - `requirements.txt` — Python dependencies for local and Streamlit Community Cloud deployment.
 
 ## Model architecture
@@ -22,7 +23,18 @@ A TensorFlow/Keras Artificial Neural Network (ANN) web application for classifyi
 
 ## Run locally
 
+### Windows (using `run_local.bat`)
+
+```bat
+cd /d "C:\Users\abhis\OneDrive\Desktop\Iris deep project ann"
+run_local.bat
+```
+
+### From a fresh clone
+
 ```bash
+git clone https://github.com/abhishek88538/iris-ann-classifier.git
+cd iris-ann-classifier
 pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
